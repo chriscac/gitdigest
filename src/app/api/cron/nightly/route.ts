@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
 import { fetchDayActivity } from '@/lib/github'
 import { generateDigest } from '@/lib/claude'
-import { sendDigestEmail } from '@/lib/email'
 
 function createAdminClient() {
   return createServerClient(
@@ -113,9 +111,10 @@ export async function POST(request: NextRequest) {
         review_count: activity.reviews.length,
       })
 
-      // Send email
+      // Send email (lazy import to avoid module-level initialization errors)
       const emailTo = profile.digest_email || profile.email
       if (emailTo && process.env.RESEND_API_KEY && process.env.RESEND_API_KEY !== 'PLACEHOLDER_GET_FROM_RESEND') {
+        const { sendDigestEmail } = await import('@/lib/email')
         await sendDigestEmail({
           to: emailTo,
           username: profile.github_username,

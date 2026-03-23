@@ -1,6 +1,12 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+function getResend() {
+  const key = process.env.RESEND_API_KEY
+  if (!key || key.startsWith('PLACEHOLDER')) {
+    throw new Error('Resend API key not configured')
+  }
+  return new Resend(key)
+}
 
 interface DigestEmailProps {
   to: string
@@ -86,6 +92,7 @@ export async function sendDigestEmail({
 </html>
 `
 
+  const resend = getResend()
   const { data, error } = await resend.emails.send({
     from: 'GitDigest <digest@gitdigest.dev>',
     to,
